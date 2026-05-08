@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minhas Horas - Cálculo de Horas Extras e DSR</title>
+
+<style>
+/* ========== VARIÁVEIS CSS PARA TEMA CLARO (PADRÃO) ========== */
+:root {
+  --bg-body: #f0f2f5;
+  --bg-container: #ffffff;
+  --text-primary: #1e293b;
+  --text-secondary: #334155;
+  --card-bg: #f9fafc;
+  --border-color: #cbd5e1;
+  --input-bg: #ffffff;
+  --input-border: #cbd5e1;
+  --result-bg: #f1f5f9;
+  --resumo-bg: #eef2ff;
+  --dia-bg: #ffffff;
+  --dia-border: #e2e8f0;
+  --dia-hover: #e6f0ff;
+  --domingo-bg: #fff0e6;
+  --sabado-bg: #f1f5f9;
+  --legenda-bg: #f1f5f9;
+  --btn-outline-border: #0d6efd;
+  --btn-outline-color: #0d6efd;
+  --btn-outline-hover: #eef4ff;
+}
+
+body.dark {
+  --bg-body: #121826;
+  --bg-container: #1e293b;
+  --text-primary: #e2e8f0;
+  --text-secondary: #cbd5e1;
+  --card-bg: #0f172a;
+  --border-color: #334155;
+  --input-bg: #1e293b;
+  --input-border: #475569;
+  --result-bg: #0f172a;
+  --resumo-bg: #1e2a3e;
+  --dia-bg: #1e293b;
+  --dia-border: #334155;
+  --dia-hover: #2d3a4e;
+  --domingo-bg: #2d1b0e;
+  --sabado-bg: #1e293b;
+  --legenda-bg: #0f172a;
+  --btn-outline-hover: #2d3a4e;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:'Segoe UI', Arial, sans-serif;
+  background: var(--bg-body);
+  padding:20px;
+  color: var(--text-primary);
+  transition: background 0.3s, color 0.2s;
+}
+
+.container{
+  max-width:800px;
+  margin:auto;
+  background: var(--bg-container);
+  border-radius:24px;
+  padding:24px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.08);
+  transition: background 0.3s;
+}
+
+.header-tools{
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+  gap: 12px;
+}
+
+.theme-toggle{
+  background: none;
+  border: 1px solid var(--border-color);
+  border-radius: 40px;
+  padding: 8px 16px;
+  font-size: 1rem;
+  cursor: pointer;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: 0.2s;
+  box-shadow: none;
+  margin:0;
+  width: auto;
+}
+
+.theme-toggle:hover{
+  background: var(--dia-hover);
+  transform: none;
+}
+
+h1{
+  text-align:center;
+  margin-bottom:24px;
+  color: #0d6efd;
+  font-size:1.8rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+}
+
+.section{
+  margin-bottom:28px;
+  background: var(--card-bg);
+  padding:16px;
+  border-radius:20px;
+  transition: background 0.3s;
+}
+
+.section h2{
+  font-size:1.2rem;
+  margin-bottom:16px;
+  color: #0d6efd;
+  border-left:4px solid #0d6efd;
+  padding-left:12px;
+}
+
+.input-group{
+  margin-bottom:16px;
+}
+
+label{
+  display:block;
+  margin-bottom:6px;
+  font-weight:600;
+  color: var(--text-secondary);
+}
+
+input, select{
+  width:100%;
+  padding:12px 14px;
+  border:1px solid var(--input-border);
+  border-radius:14px;
+  font-size:1rem;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  transition:0.2s;
+}
+
+input:focus, select:focus{
+  outline:none;
+  border-color:#0d6efd;
+  box-shadow:0 0 0 3px rgba(13,110,253,0.2);
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+
+button{
+  padding:14px;
+  border:none;
+  border-radius:40px;
+  background:#0d6efd;
+  color:white;
+  font-size:1rem;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.2s;
+  margin-top:8px;
+  box-shadow:0 1px 2px rgba(0,0,0,0.05);
+}
+
+button:hover{
+  background:#0b5ed7;
+  transform:translateY(-1px);
+}
+
+button:active{
+  transform:translateY(1px);
+}
+
+.btn-outline{
+  background:transparent;
+  border:1.5px solid var(--btn-outline-border);
+  color: var(--btn-outline-color);
+  box-shadow:none;
+}
+
+.btn-outline:hover{
+  background: var(--btn-outline-hover);
+  transform:none;
+}
+
+.botoes-acao{
+  display:flex;
+  gap:12px;
+  margin-top:12px;
+  flex-wrap:wrap;
+}
+
+.calendario-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+.legenda{
+  display:flex;
+  gap:16px;
+  font-size:0.75rem;
+  background: var(--legenda-bg);
+  padding:8px 12px;
+  border-radius:40px;
+}
+
+.legenda span{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+
+.legenda .cor{
+  width:18px;
+  height:18px;
+  border-radius:6px;
+  display:inline-block;
+}
+
+.calendario{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:8px;
+  margin-top:12px;
+}
+
+.dia-semana{
+  text-align:center;
+  font-weight:bold;
+  font-size:0.75rem;
+  color: var(--text-secondary);
+  padding:6px;
+  background: var(--card-bg);
+  border-radius:12px;
+}
+
+.dia{
+  padding:10px 4px;
+  text-align:center;
+  background: var(--dia-bg);
+  border-radius:14px;
+  cursor:pointer;
+  transition:0.1s;
+  border:1px solid var(--dia-border);
+  font-weight:500;
+  color: var(--text-primary);
+}
+
+.dia:hover{
+  background: var(--dia-hover);
+  transform:scale(0.98);
+}
+
+.dia.domingo{
+  background: var(--domingo-bg);
+  border-color:#fd7e14;
+  color:#fd7e14;
+}
+
+.dia.sabado{
+  background: var(--sabado-bg);
+  border-color: var(--border-color);
+}
+
+.dia.ativo{
+  background:#0d6efd;
+  color:white;
+  border-color:#0d6efd;
+  box-shadow:0 2px 6px rgba(13,110,253,0.3);
+}
+
+.dia.ativo.domingo{
+  background:#fd7e14;
+  border-color:#fd7e14;
+}
+
+.resumo-dsr{
+  background: var(--resumo-bg);
+  padding:14px;
+  border-radius:16px;
+  margin:16px 0 8px;
+  font-size:0.9rem;
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.resumo-dsr p{
+  margin:0;
+  font-weight:500;
+}
+
+.resultado{
+  background: var(--result-bg);
+  padding:20px;
+  border-radius:20px;
+  margin-top:24px;
+}
+
+.resultado p{
+  margin:12px 0;
+  font-size:1rem;
+  display:flex;
+  justify-content:space-between;
+  border-bottom:1px dashed var(--border-color);
+  padding-bottom:6px;
+}
+
+.resultado .total{
+  font-size:1.6rem;
+  font-weight:800;
+  color:#0d6efd;
+  border-bottom:none;
+  justify-content:space-between;
+  margin-top:16px;
+  padding-top:8px;
+  border-top:2px solid #0d6efd;
+}
+
+.acao-rapida{
+  display:flex;
+  gap:10px;
+  margin-top:12px;
+  flex-wrap:wrap;
+}
+
+.ano-select{
+  width: 120px;
+}
+
+@media(max-width:600px){
+  .grid{
+    grid-template-columns:1fr;
+  }
+  .calendario{
+    gap:5px;
+  }
+  .dia{
+    padding:8px 2px;
+    font-size:0.85rem;
+  }
+  .legenda{
+    font-size:0.65rem;
+  }
+  .ano-select{
+    width: 100%;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<div class="header-tools">
+  <button class="theme-toggle" id="themeToggle">🌓 Alternar Tema</button>
+</div>
+
+<h1>⏱️ Minhas Horas <span style="font-size:1rem;">+ DSR</span></h1>
+
+<div class="section">
+  <h2>💰 Dados Salariais</h2>
+  <div class="input-group">
+    <label>Salário Mensal (R$)</label>
+    <input type="number" id="salario" value="2800" step="100">
+  </div>
+  <div class="input-group">
+    <label>Carga Horária Mensal (horas)</label>
+    <input type="number" id="carga" value="220" step="10">
+  </div>
+</div>
+
+<div class="section">
+  <h2>⌛ Horas Extras</h2>
+  <div class="grid">
+    <div class="input-group">
+      <label>Horas 50%</label>
+      <input type="number" id="extra50" value="0" step="0.5">
+    </div>
+    <div class="input-group">
+      <label>Horas 100%</label>
+      <input type="number" id="extra100" value="0" step="0.5">
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>📅 Dias de DSR (Descanso Semanal Remunerado)</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr; gap:12px;">
+    <div class="input-group">
+      <label>Mês</label>
+      <select id="mes"></select>
+    </div>
+    <div class="input-group">
+      <label>Ano</label>
+      <select id="ano" class="ano-select"></select>
+    </div>
+  </div>
+
+  <div class="calendario-header">
+    <div class="legenda">
+      <span><i class="cor" style="background:#fd7e14;"></i> Domingo</span>
+      <span><i class="cor" style="background:#6c757d; border:1px solid #cbd5e1;"></i> Sábado</span>
+      <span><i class="cor" style="background:#0d6efd;"></i> DSR marcado</span>
+    </div>
+  </div>
+
+  <div id="calendario" class="calendario"></div>
+
+  <div class="resumo-dsr" id="resumoDSR">
+    <p>📆 Dias DSR selecionados: <strong id="contagemDSR">0</strong></p>
+    <p>📌 Dias úteis no mês: <strong id="diasUteis">0</strong></p>
+  </div>
+
+  <div class="acao-rapida">
+    <button class="btn-outline" id="marcarDomingosBtn">✅ Marcar todos os domingos</button>
+    <button class="btn-outline" id="limparDSRBtn">🗑️ Limpar seleção</button>
+  </div>
+  <p style="font-size:0.7rem; margin-top:12px; color: var(--text-secondary);">✨ Clique em qualquer dia para marcar/desmarcar como DSR. Domingos são naturalmente DSR, mas você pode ajustar conforme acordo/folga semanal.</p>
+</div>
+
+<div class="botoes-acao">
+  <button id="calcularBtn">Calcular Proventos</button>
+  <button id="limparCamposBtn" class="btn-outline">Limpar Campos</button>
+</div>
+
+<div class="resultado" id="resultadoPanel">
+  <p>Valor da Hora Normal: <strong id="valorHora">R$ 0,00</strong></p>
+  <p>Total Horas Extras 50%: <strong id="total50">R$ 0,00</strong></p>
+  <p>Total Horas Extras 100%: <strong id="total100">R$ 0,00</strong></p>
+  <p>Valor do DSR sobre extras: <strong id="valorDSR">R$ 0,00</strong></p>
+  <p class="total">Total: <span id="totalFinal">R$ 0,00</span></p>
+</div>
+
+</div>
+
+<script>
+// -------- DOM elements ----------
+const mesSelect = document.getElementById('mes');
+const anoSelect = document.getElementById('ano');
+const calendarioDiv = document.getElementById('calendario');
+const marcarDomingosBtn = document.getElementById('marcarDomingosBtn');
+const limparDSRBtn = document.getElementById('limparDSRBtn');
+const calcularBtn = document.getElementById('calcularBtn');
+const limparCamposBtn = document.getElementById('limparCamposBtn');
+const themeToggle = document.getElementById('themeToggle');
+
+// Estado: dias DSR selecionados (números do dia)
+let dsrSelecionados = [];
+let diasNoMesAtual = 0;
+let anoAtual = new Date().getFullYear();
+let mesAtual = new Date().getMonth();   // 0-11
+
+// Nomes dos dias da semana para cabeçalho
+const diasSemanaExt = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+// Preencher select de meses
+const meses = [
+  'Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+  'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'
+];
+
+meses.forEach((mes, idx) => {
+  const option = document.createElement('option');
+  option.value = idx;
+  option.textContent = mes;
+  mesSelect.appendChild(option);
+});
+mesSelect.value = mesAtual;
+
+// Preencher select de anos (por exemplo, de 2020 a 2035)
+const anoInicio = 2020;
+const anoFim = 2035;
+for (let ano = anoInicio; ano <= anoFim; ano++) {
+  const option = document.createElement('option');
+  option.value = ano;
+  option.textContent = ano;
+  anoSelect.appendChild(option);
+}
+anoSelect.value = anoAtual;
+
+// Função para obter o dia da semana (0 = domingo)
+function getDiaSemana(dia, mes, ano) {
+  return new Date(ano, mes, dia).getDay();
+}
+
+// Função para criar o calendário detalhado
+function renderizarCalendario() {
+  calendarioDiv.innerHTML = '';
+  
+  // Cabeçalho dos dias da semana
+  for (let i = 0; i < 7; i++) {
+    const diaSemanaDiv = document.createElement('div');
+    diaSemanaDiv.className = 'dia-semana';
+    diaSemanaDiv.textContent = diasSemanaExt[i];
+    calendarioDiv.appendChild(diaSemanaDiv);
+  }
+  
+  const mes = parseInt(mesSelect.value);
+  const ano = parseInt(anoSelect.value);
+  const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+  diasNoMesAtual = diasNoMes;
+  
+  // Primeiro dia do mês (0=domingo)
+  const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
+  
+  // Preencher células vazias antes do dia 1
+  for (let i = 0; i < primeiroDiaSemana; i++) {
+    const vazio = document.createElement('div');
+    vazio.className = 'dia';
+    vazio.style.background = 'transparent';
+    vazio.style.border = 'none';
+    vazio.style.cursor = 'default';
+    vazio.style.boxShadow = 'none';
+    vazio.textContent = '';
+    calendarioDiv.appendChild(vazio);
+  }
+  
+  // Criar dias do mês
+  for (let dia = 1; dia <= diasNoMes; dia++) {
+    const diaDiv = document.createElement('div');
+    diaDiv.className = 'dia';
+    diaDiv.textContent = dia;
+    
+    const diaSemana = getDiaSemana(dia, mes, ano);
+    const isDomingo = (diaSemana === 0);
+    const isSabado = (diaSemana === 6);
+    
+    if (isDomingo) diaDiv.classList.add('domingo');
+    if (isSabado) diaDiv.classList.add('sabado');
+    
+    // Verificar se está selecionado como DSR
+    if (dsrSelecionados.includes(dia)) {
+      diaDiv.classList.add('ativo');
+    }
+    
+    // Evento de clique para marcar/desmarcar DSR (sem calcular automático)
+    diaDiv.onclick = (function(diaNum) {
+      return function() {
+        if (dsrSelecionados.includes(diaNum)) {
+          dsrSelecionados = dsrSelecionados.filter(d => d !== diaNum);
+        } else {
+          dsrSelecionados.push(diaNum);
+        }
+        renderizarCalendario();  // re-render para atualizar visual
+        atualizarResumoDSR();
+      };
+    })(dia);
+    
+    calendarioDiv.appendChild(diaDiv);
+  }
+  
+  atualizarResumoDSR();
+}
+
+// Atualizar resumo de dias DSR e dias úteis
+function atualizarResumoDSR() {
+  const totalDiasDSR = dsrSelecionados.length;
+  const diasNoMes = diasNoMesAtual;
+  const diasUteis = diasNoMes - totalDiasDSR;
+  
+  document.getElementById('contagemDSR').textContent = totalDiasDSR;
+  document.getElementById('diasUteis').textContent = diasUteis >= 0 ? diasUteis : 0;
+}
+
+// Marcar automaticamente todos os domingos do mês/ano atuais
+function marcarTodosDomingos() {
+  const mes = parseInt(mesSelect.value);
+  const ano = parseInt(anoSelect.value);
+  const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+  const novosDSR = [];
+  
+  for (let dia = 1; dia <= diasNoMes; dia++) {
+    const diaSemana = new Date(ano, mes, dia).getDay();
+    if (diaSemana === 0) { // Domingo
+      novosDSR.push(dia);
+    }
+  }
+  dsrSelecionados = [...novosDSR];
+  renderizarCalendario();
+}
+
+// Limpar toda a seleção de DSR
+function limparSelecaoDSR() {
+  dsrSelecionados = [];
+  renderizarCalendario();
+}
+
+// Formatar moeda
+function moeda(valor) {
+  return valor.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    minimumFractionDigits: 2
+  });
+}
+
+// Função de cálculo principal (só é chamada pelo botão)
+function calcular() {
+  const salario = parseFloat(document.getElementById('salario').value) || 0;
+  const carga = parseFloat(document.getElementById('carga').value) || 220;
+  const extra50 = parseFloat(document.getElementById('extra50').value) || 0;
+  const extra100 = parseFloat(document.getElementById('extra100').value) || 0;
+  
+  if (carga <= 0) {
+    document.getElementById('valorHora').textContent = moeda(0);
+    document.getElementById('total50').textContent = moeda(0);
+    document.getElementById('total100').textContent = moeda(0);
+    document.getElementById('valorDSR').textContent = moeda(0);
+    document.getElementById('totalFinal').textContent = moeda(0);
+    return;
+  }
+  
+  const valorHora = salario / carga;
+  
+  const total50 = extra50 * (valorHora * 1.5);
+  const total100 = extra100 * (valorHora * 2);
+  const totalExtras = total50 + total100;
+  
+  const diasTotaisMes = diasNoMesAtual;
+  const diasDSR = dsrSelecionados.length;
+  const diasUteis = diasTotaisMes - diasDSR;
+  
+  let dsr = 0;
+  if (diasDSR > 0 && diasUteis > 0 && totalExtras > 0) {
+    dsr = (totalExtras / diasUteis) * diasDSR;
+  }
+  
+  const totalFinal = totalExtras + dsr;
+  
+  document.getElementById('valorHora').textContent = moeda(valorHora);
+  document.getElementById('total50').textContent = moeda(total50);
+  document.getElementById('total100').textContent = moeda(total100);
+  document.getElementById('valorDSR').textContent = moeda(dsr);
+  document.getElementById('totalFinal').textContent = moeda(totalFinal);
+}
+
+// Limpar todos os campos editáveis (salário, carga, extras)
+function limparCampos() {
+  document.getElementById('salario').value = '';
+  document.getElementById('carga').value = '';
+  document.getElementById('extra50').value = '';
+  document.getElementById('extra100').value = '';
+  
+  // Zerar resultados
+  document.getElementById('valorHora').textContent = moeda(0);
+  document.getElementById('total50').textContent = moeda(0);
+  document.getElementById('total100').textContent = moeda(0);
+  document.getElementById('valorDSR').textContent = moeda(0);
+  document.getElementById('totalFinal').textContent = moeda(0);
+}
+
+// Alternar tema claro/escuro
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  const btn = document.getElementById('themeToggle');
+  if (document.body.classList.contains('dark')) {
+    btn.innerHTML = '☀️ Modo Claro';
+  } else {
+    btn.innerHTML = '🌙 Modo Escuro';
+  }
+}
+
+// Eventos
+mesSelect.addEventListener('change', () => {
+  dsrSelecionados = [];
+  renderizarCalendario();
+});
+
+anoSelect.addEventListener('change', () => {
+  dsrSelecionados = [];
+  renderizarCalendario();
+});
+
+marcarDomingosBtn.addEventListener('click', () => {
+  marcarTodosDomingos();
+});
+
+limparDSRBtn.addEventListener('click', () => {
+  limparSelecaoDSR();
+});
+
+calcularBtn.addEventListener('click', () => {
+  calcular();
+});
+
+limparCamposBtn.addEventListener('click', () => {
+  limparCampos();
+});
+
+themeToggle.addEventListener('click', toggleTheme);
+
+// Inicialização
+renderizarCalendario();
+// Garantir que resultados iniciais estejam zerados (pois não foi calculado ainda)
+limparCampos();
+</script>
+</body>
+</html>
